@@ -352,6 +352,7 @@ button.popup-close {
 /* popup write ----------------------- */
 .write-diary-container {
 	justify-content: space-between;
+	height: 100%;
 }
 
 /* 감정 선택 & 저장 전 일기 전체 내용 보여줄때 사용 */
@@ -407,8 +408,9 @@ div.diary-container-full {
 	padding: 0;
 	margin: 0;
 	display: flex;
-	justify-content: space-between;
-	gap: 5px;
+	justify-content: space-around;
+	gap: 20px 10px;
+	flex-wrap: wrap;
 }
 
 .select-feels>li {
@@ -547,14 +549,15 @@ div.diary-container-full {
 	white-space: pre-wrap;
 }
 
-.move-btns {
+.popup-bottom-btns {
 	width: 100%;
 	display: flex;
 	justify-content: space-between;
 	gap: 5px;
+	margin-top: auto;
 }
 
-.move-btns>button {
+.popup-bottom-btns>button {
 	flex: 0 0 auto;
 }
 
@@ -634,11 +637,11 @@ div.diary-container-full {
 		padding: 50px 3% 50px 7%;
 	}
 
-	.move-btns {
+	.popup-bottom-btns {
 		gap: 10px;
 	}
 
-	.move-btns>button {
+	.popup-bottom-btns>button {
 		flex: 1;
 	}
 
@@ -743,6 +746,12 @@ div.diary-container-full {
 		width: fit-content;
 	}
 
+	.select-feels {
+		max-width: 450px;
+		gap: 20px 40px;
+		justify-content: center;
+	}
+
 }
 
 
@@ -792,12 +801,6 @@ div.diary-container-full {
 		width: 100%;
 		max-width: 180px;
 	}
-
-	.select-feels {
-		flex-wrap: wrap;
-		justify-content: center;
-	}
-
 }
 
 @media (max-width: 390px) {

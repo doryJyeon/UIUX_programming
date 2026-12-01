@@ -1,53 +1,36 @@
-const menuMmobileQuery = window.matchMedia("(max-width: 900px)");
 const menuToggleBtn = document.querySelector("#menuToggleBtn");
 const menuIcon = menuToggleBtn.querySelector("i");
-const headerNav = document.querySelector("#headerNav");
-const mainNav = document.querySelector("#mainNav");
-const menuLinks = mainNav.querySelectorAll("a");
+const menuLinks = document.querySelectorAll("#mainNav a");
 const sections = document.querySelectorAll("main section");
 const signupForm = document.querySelector("#signup");
-const formMessage = document.querySelector("#formMessage");
-const featureTabs = document.querySelectorAll("#featureTabs > button");
-const featureCards = document.querySelectorAll("#featureCards > div");
-const signUpWriteDiary = document.querySelector("#signUpWriteDiary");
-// 일기 작성 팝업 속 Elements =====================
+const password = signupForm.querySelector("#password");
+// 팝업 Elements =====================
 const popupEl = document.querySelector("#popup");
 const loginContainer = document.querySelector("#loginContainer");
+const writeDiaryContainer = document.querySelector("#writeDiaryContainer");
 const writeDiaryPopup = document.querySelector("#writeDiaryPopup");
 // 로그인 때 사용
 const loginEmail = document.querySelector("#loginEmail");
 const testEmail = "test_mail@google.com";
 const testPassword = "abc123!!";
 const loginPassword = document.querySelector("#loginPassword");
-const loginButton = document.querySelector("#loginButton");
 // 일기 작성 시 사용
-const writeDiaryDate = document.querySelector("#writeDiaryDate");
 const selectDate = document.querySelector("#selectDate");
 const selectDateError = document.querySelector("#selectDateError");
-const writeDiaryFeel = document.querySelector("#writeDiaryFeel");
 const feelList = document.querySelector("#feelList");
 const selectFeel = document.querySelector("#selectFeel");
-const writeDiaryTitle = document.querySelector("#writeDiaryTitle");
 const writeTitle = document.querySelector("#writeTitle");
 const useTitleDate = document.querySelector("#useTitleDate");
-const writeTitleHelp = document.querySelector("#writeTitleHelp");
 const writeTitleCount = document.querySelector("#writeTitleCount");
 const writeTitleError = document.querySelector("#writeTitleError");
-const writeDiaryDetail = document.querySelector("#writeDiaryDetail");
 const writeDiaryTextarea = document.querySelector("#writeDiaryTextarea");
 const writeTextareaMent = document.querySelector("#writeTextareaMent");
 const writeTextareaLength = document.querySelector("#writeTextareaLength");
-// 작성한 일기 확인용
-const checkWriteDiary = document.querySelector("#checkWriteDiary");
-const checkDate = document.querySelector("#checkDate");
-const checkFeel = document.querySelector("#checkFeel");
-const checkTitle = document.querySelector("#checkTitle");
-const checkDiary = document.querySelector("#checkDiary");
 // 일기 작성 시 이전, 다음 버튼
 const prevBtn = document.querySelector("#prevBtn");
 const nextBtn = document.querySelector("#nextBtn");
-const saveBtn = document.querySelector("#saveBtn");
 const cancelBtn = document.querySelector("#cancelBtn");
+
 // 비밀번호 유효성 정규식
 const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/;
 
@@ -61,8 +44,8 @@ let previousFocus = null;
 // 메뉴 open/close
 function setMenu(open) {
     document.querySelector("#header").classList.toggle("is-open", open);
-    headerNav.classList.toggle("is-open", open);
-    mainNav.classList.toggle("is-open", open);
+    document.querySelector("#headerNav").classList.toggle("is-open", open);
+    document.querySelector("#mainNav").classList.toggle("is-open", open);
 
     menuToggleBtn.setAttribute("aria-expanded", String(open));
     menuToggleBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
@@ -78,11 +61,7 @@ menuToggleBtn.addEventListener("click", () => {
 });
 
 // 화면 크기가 바뀌면 메뉴 상태 동기화
-function handleResize() {
-    setMenu(false);
-}
-
-menuMmobileQuery.addEventListener("change", handleResize);
+window.matchMedia("(max-width: 900px)").addEventListener("change", () => setMenu(false));
 
 // 메뉴 클릭 시 해당 영역으로 이동하고 모바일 메뉴 화면 닫기
 menuLinks.forEach(link => {
@@ -109,7 +88,7 @@ function setCurrentMenu(id) {
     });
 }
 
-// 상단에서 80px 이하 영역 진입했을 때 현재 메뉴 변경
+// 상단에서 70px 이하 영역 진입했을 때 현재 메뉴 변경
 function updateCurrentMenu() {
     const targetY = 70;
     let currentSection = sections[0];
@@ -121,8 +100,7 @@ function updateCurrentMenu() {
     });
 
     // 페이지 맨 아래에 도달하면 마지막 섹션 선택
-    if (window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2) {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
         currentSection = sections[sections.length - 1];
     }
 
@@ -161,7 +139,6 @@ function checkLoginCookie() {
 function handleSignup(event) {
     event.preventDefault();
     const email = signupForm.querySelector("#email");
-    const password = signupForm.querySelector("#password");
     const signupButton = signupForm.querySelector("#signupButton");
     const hasSubscribed = subscribed ? "(서비스 수신 동의)" : "(서비스 수신 미동의)";
 
@@ -178,11 +155,12 @@ function handleSignup(event) {
     signupButton.disabled = true;
 
     changeMessage("회원 가입이 완료되었습니다!" + hasSubscribed, "c-success", true);
-    signUpWriteDiary.classList.remove("d-none");
+    document.querySelector("#signUpWriteDiary").classList.remove("d-none");
 }
 
 // 회원가입 메시지 변경
 function changeMessage(message, type, alertMsg = false, moveFocus = false) {
+    const formMessage = document.querySelector("#formMessage");
     formMessage.textContent = message;
     formMessage.className = type;
     if (alertMsg) alert(message);
@@ -201,28 +179,26 @@ signupForm.addEventListener("change", (e) => {
 
 // input 입력 감지
 signupForm.addEventListener("input", (e) => {
-    // 이메일(50자 제한)
     if (e.target.id === "email") {
-        if (e.target.value.length > 50) {
-            changeMessage("50자 미만의 이메일을 사용해주세요.", "c-danger");
-        } else {
-            changeMessage("수신 가능한 이메일을 사용해주세요.", "");
-        }
+        const isValid = e.target.value.length < 50;
+        changeMessage(
+            isValid ? "수신 가능한 이메일을 사용해주세요." : "50자 미만의 이메일을 사용해주세요.",
+            isValid ? "" : "c-danger"
+        );
     }
-    // password
     if (e.target.id === "password") {
-        // 비밀번호 유효성 검사
-        if (!passwordRegex.test(password.value)) {
-            return changeMessage("비밀번호는 영어+숫자+특수문자(! @ # $ % ^ & *) 조합으로 8자 이상 입력해주세요.", "c-danger");
-        } else {
-
-            return changeMessage("", "");
-        }
+        const isValid = passwordRegex.test(password.value);
+        changeMessage(
+            isValid ? "" : "비밀번호는 영어+숫자+특수문자(! @ # $ % ^ & *) 조합으로 8자 이상 입력해주세요.",
+            isValid ? "" : "c-danger"
+        );
     }
 });
 
 // 기능 안내 show
 function showFeature(target, el) {
+    const featureTabs = document.querySelectorAll("#featureTabs > button");
+    const featureCards = document.querySelectorAll("#featureCards > div");
     const showTab = document.querySelector(`#feature${target}`);
     // 새로운 tab 선택 시 작동
     if (!showTab.classList.contains("active")) {
@@ -251,7 +227,7 @@ function openPopup(localtion = false) {
     if (isLogin) {
         // 로그인 화면 hide
         loginContainer.classList.add("d-none");
-        writeDiaryPopup.classList.remove("d-none");
+        writeDiaryContainer.classList.remove("d-none");
         // 일기 작성 팝업
         showWriteDiarys(0);
     } else {
@@ -280,29 +256,28 @@ function closePopup() {
     document.body.style.overflow = "";
     popupEl.classList.add("d-none");
 
-    // 일기 작성 속 값 초기화 진행
-    loginEmail.value = "";
-    loginPassword.value = "";
-    selectDate.value = "";
-    selectDate.classList.remove("border-danger");
-    selectDateError.classList.add("d-none");
-    // 감정 해제
-    selectFeel.value = "";
-    changeFeels("reset");
+    // 제목 체크박스 해제
     useTitleDate.checked = false;
     useTitleDate.dispatchEvent(new Event("change", { bubbles: true }));
-    writeTitle.value = "";
-    writeTitle.classList.remove("border-danger");
+    // 일기 입력값 초기화
+    writeDiaryPopup.querySelectorAll("input").forEach(input => input.value = "");
+    selectDateError.classList.add("d-none");
     writeTitleError.textContent = "";
     writeDiaryTextarea.value = "";
-    writeDiaryTextarea.classList.remove("border-danger");
     writeTextareaMent.querySelector("p").classList.remove("c-danger");
     writeTextareaLength.textContent = "0/1000";
+    // 감정 해제
+    changeFeels("reset");
+    // 오류 안내 초기화
+    writeDiaryPopup.querySelectorAll(".border-danger").forEach(item => item.classList.remove("border-danger"));
+    // 하단 버튼 초기화
+    popupWriteBtnsToggle();
 
     // 팝업 닫기 전 포커스가 있던 요소로 복귀
     previousFocus?.focus();
 }
 
+// 팝업 내부 포커스 유지
 popupEl.addEventListener("keydown", event => {
     if (event.key !== "Tab") return;
 
@@ -330,17 +305,13 @@ popupEl.addEventListener("keydown", event => {
 function showLoginPopup() {
     loginEmail.value = "";
     loginPassword.value = "";
-
-    writeDiaryPopup.classList.add("d-none");
+    writeDiaryContainer.classList.add("d-none");
     loginContainer.classList.remove("d-none");
 }
 // 테스트용 임시 이메일/비밀번호 자동 값 입력
 function loginCopy(type) {
-    if (type === "email") {
-        loginEmail.value = testEmail;
-    } else if (type === "password") {
-        loginPassword.value = testPassword;
-    }
+    type === "email" && (loginEmail.value = testEmail);
+    type === "password" && (loginPassword.value = testPassword);
     loginBtnDisabled();
 }
 
@@ -352,7 +323,7 @@ function checkLogin() {
         if (moveLoginAfter === false) {
             // 일기 작성 팝업 show
             loginContainer.classList.add("d-none");
-            writeDiaryPopup.classList.remove("d-none");
+            writeDiaryContainer.classList.remove("d-none");
             alert("로그인 성공\n날짜 선택화면으로 넘어갑니다.");
             return showWriteDiarys(0);
         } else {
@@ -365,25 +336,15 @@ function checkLogin() {
 }
 
 // 로그인 버튼 클릭 제한(이메일 기본 6자 초과 & 비밀번호 8자 이상)
-function loginBtnDisabled() {
-    loginButton.disabled = loginEmail.value.length > 6 && loginPassword.value.length >= 8 ? false : true;
-}
+const loginBtnDisabled = () => document.querySelector("#loginButton").disabled = loginEmail.value.length > 6 && loginPassword.value.length >= 8 ? false : true;
 
 // 로그인 이메일 입력 감지
-loginEmail.addEventListener("input", () => {
-    loginBtnDisabled();
-})
-
+loginEmail.addEventListener("input", () => { loginBtnDisabled() })
 // 로그인 비밀번호 입력 감지
-loginPassword.addEventListener("input", () => {
-    loginBtnDisabled();
-})
+loginPassword.addEventListener("input", () => { loginBtnDisabled() })
 
 // 일기 저장 이벤트 감지
-writeDiaryPopup.addEventListener("submit", saveDiary);
-
-// 일기 저장
-function saveDiary(event) {
+writeDiaryPopup.addEventListener("submit", (event) => {
     event.preventDefault();
     if (confirm("작성한 일기를 저장하시겠습니까?")) {
         if (!selectDate.value) {
@@ -396,30 +357,35 @@ function saveDiary(event) {
         }
         if (!writeTitle.value || writeTitle.value.length < 2 || writeTitle.value.length > 50) {
             showWriteDiarys(2);
-            return alert("제목을 입력해주세요.");
+            return alert("제목을 제대로 입력해주세요.");
         }
         if (!writeDiaryTextarea.value || writeDiaryTextarea.value.length < 5 || writeDiaryTextarea.value.length > 1000) {
             showWriteDiarys(3);
-            return alert("일기 내용을 입력해주세요.");
+            return alert("일기 내용을 제대로 입력해주세요.");
         }
 
-        // 기존 일기 불러오기
-        const existingDiaries = JSON.parse(localStorage.getItem("diaries")) || {};
-
-        // 새로운 일기 추가
-        existingDiaries[selectDate.value] = {
-            feel: selectFeel.value,
-            title: writeTitle.value,
-            content: writeDiaryTextarea.value
-        };
-
-        // localStorage에 저장
-        localStorage.setItem("diaries", JSON.stringify(existingDiaries));
-
-        alert("작성한 일기가 저장되었습니다.\n마이페이지로 이동합니다.");
-        // 일기 작성 성공 시 마이페이지로 이동
-        location.href = "my_page.html";
+        saveDiary();
     }
+});
+
+// 일기 저장
+function saveDiary() {
+    // 기존 일기 불러오기
+    const existingDiaries = JSON.parse(localStorage.getItem("diaries")) || {};
+
+    // 새로운 일기 추가
+    existingDiaries[selectDate.value] = {
+        feel: selectFeel.value,
+        title: writeTitle.value,
+        content: writeDiaryTextarea.value
+    };
+
+    // localStorage에 저장
+    localStorage.setItem("diaries", JSON.stringify(existingDiaries));
+
+    alert("작성한 일기가 저장되었습니다.\n마이페이지로 이동합니다.");
+    // 일기 작성 성공 시 마이페이지로 이동
+    location.href = "my_page.html";
 }
 
 // 작성 중 엔터키로 전송 막기
@@ -429,88 +395,61 @@ writeDiaryPopup.addEventListener("keydown", event => {
     }
 });
 
+// 일기 작성 팝업 하단 버튼 활성화/비활성화
+function popupWriteBtnsToggle(show = "write") {
+    document.querySelector(".popup-bottom-btns:nth-of-type(1)").classList.add("d-none");
+    document.querySelector(".popup-bottom-btns:nth-of-type(2)").classList.add("d-none");
+    document.querySelector(`#${show}Btns`).classList.remove("d-none");
+}
+
 // 일기 작성 화면(=다음 클릭 이동)
 function showWriteDiarys(index) {
     const writeDiaryPopupItem = writeDiaryPopup.querySelectorAll(":scope > div");
     const thisWriteValue = writeDiaryPopupItem[index].querySelector('input:not([type="checkbox"])')?.value;
-    const lastItem = writeDiaryPopupItem.length - 1;
+    const prevTexts = ["작성 취소", "날짜 수정", "감정 수정", "제목 수정"];
+    const nextTexts = ["감정 선택", "제목 작성", "일기 내용", "일기 작성"];
+
+    // 해당 index 화면 보이기
+    writeDiaryPopupItem.forEach((item, idx) => {
+        index === idx ? item.classList.remove("d-none") : item.classList.add("d-none");
+    });
+    prevBtn.textContent = prevTexts[index] ?? "이전";
+    nextBtn.textContent = nextTexts[index] ?? "다음";
+
     // 단계 변경 후 포커스 이동
     const focusTargets = [
         "#selectDate",          // 0: 날짜 선택
         "#feelList li",         // 1: 기분 선택
         "#useTitleDate",        // 2: 제목 작성
         "#writeDiaryTextarea",  // 3: 일기 내용
-        "#saveBtn"            // 4: 작성 내용 확인
+        "#saveBtn"              // 4: 작성 내용 확인
     ];
-
     const focusTarget = writeDiaryPopup.querySelector(focusTargets[index]);
-
-    writeDiaryPopupItem.forEach((item, idx) => {
-        if (idx === lastItem) {
-            // 마지막은 [이전, 다음]버튼으로 d-none 적용X
-            return
-        }
-        index === idx ? item.classList.remove("d-none") : item.classList.add("d-none");
-    });
-
-    // 감정 선택1, 일기 내용3, 일기 확인4는 공책 전체 화면 사용
-    if (index === 1 || index === 3 || index === 4) {
-        writeDiaryPopup.classList.add("diary-container-full");
-    } else {
-        writeDiaryPopup.classList.remove("diary-container-full");
-    }
-
-    // nextBtn은 각 항목 event 감지 후 disabled 변경됨
-    // 이전 값 있으면 disabled 해제
-    nextBtn.disabled = thisWriteValue ? false : true;
-
-    switch (index) {
-        case 0:
-            prevBtn.textContent = "작성 취소";
-            prevBtn.onclick = closePopup;
-            nextBtn.textContent = "감정 선택";
-            nextBtn.onclick = () => showWriteDiarys(index + 1);
-            break;
-        case 1:
-            prevBtn.textContent = "날짜 수정";
-            nextBtn.textContent = "제목 작성";
-            break;
-        case 2:
-            prevBtn.textContent = "감정 수정";
-            nextBtn.textContent = "일기 내용";
-            break;
-        case 3:
-            nextBtn.disabled = writeDiaryTextarea.value.length >= 5 ? false : true;
-            prevBtn.textContent = "제목 수정"
-            nextBtn.textContent = "일기 작성";
-            break;
-        case 4:
-            getWriteData();
-            prevBtn.onclick = () => showWriteDiarys(index - 1);
-            prevBtn.textContent = "내용 수정";
-            nextBtn.classList.add("d-none");
-            saveBtn.classList.remove("d-none");
-            cancelBtn.classList.remove("d-none");
-            break;
-        default:
-            prevBtn.textContent = "이전";
-            nextBtn.textContent = "다음";
-            break;
-    }
-
-    // 시작, 마지막 제외 동일한 버튼 함수 변경,(lastItem은 btns index여서 - 1)
-    if (index !== 0 && index !== (lastItem - 1)) {
-        prevBtn.onclick = () => showWriteDiarys(index - 1);
-        nextBtn.onclick = () => showWriteDiarys(index + 1);
-    }
-    if (index !== (lastItem - 1)) {
-        nextBtn.classList.remove("d-none");
-        saveBtn.classList.add("d-none");
-        cancelBtn.classList.add("d-none");
-    }
 
     // 포커스 이동
     focusTarget?.focus();
+
+    // 감정 선택1, 일기 내용3, 일기 확인4는 공책 전체 화면 사용
+    if (index === 1 || index === 3 || index === 4) {
+        writeDiaryContainer.classList.add("diary-container-full");
+    } else {
+        writeDiaryContainer.classList.remove("diary-container-full");
+    }
+
+    // 입력된 값 있으면 disabled 해제
+    nextBtn.disabled = thisWriteValue ? false : true;
+
+    // 이전, 다음 버튼 index 변경
+    prevBtn.onclick = () => showWriteDiarys(index - 1);
+    index === 0 && (prevBtn.onclick = closePopup);
+    index === 3 && (nextBtn.disabled = writeDiaryTextarea.value.length < 5);
+    if (index === 4) {
+        getWriteData();
+        popupWriteBtnsToggle("save");
+    } else {
+        popupWriteBtnsToggle();
+        nextBtn.onclick = () => showWriteDiarys(index + 1);
+    }
 }
 
 // 버튼으로 날짜 변경
@@ -571,6 +510,7 @@ feelList.querySelectorAll("li").forEach(item => {
 
 // 날짜로 제목 입력 checkbox 
 useTitleDate.addEventListener("change", () => {
+    const writeDiaryTitle = document.querySelector("#writeDiaryTitle");
     if (useTitleDate.checked) {
         const selectDateKo = selectDate.value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$1년 $2월 $3일");
         writeDiaryTitle.querySelectorAll(':scope > *:not(label)').forEach((item) => {
@@ -589,76 +529,49 @@ useTitleDate.addEventListener("change", () => {
         writeTitle.style.pointerEvents = "auto";
     }
     // 제목 input 이벤트 발생시키기
-    writeTitle.dispatchEvent(new Event("input", {
-        bubbles: true
-    }));
+    writeTitle.dispatchEvent(new Event("input", { bubbles: true }));
 })
 
 // 제목 입력
 writeTitle.addEventListener("input", () => {
-    writeTitleCount.textContent = `${writeTitle.value.length}/50자`;
-    if (writeTitle.value.length >= 2 && writeTitle.value.length <= 50) {
-        writeTitleError.textContent = "";
-        writeTitle.removeAttribute("aria-invalid");
-        writeTitle.classList.remove("border-danger");
-        nextBtn.disabled = false;
-    } else {
-        nextBtn.disabled = true;
-        if (writeTitle.value.length < 2) {
-            writeTitleError.textContent = "제목은 2글자 이상 입력해주세요.";
-        } else if (writeTitle.value.length > 50) {
-            writeTitleError.textContent = "제목은 50글자 이하로 입력할 수 있습니다.";
-        }
-        writeTitle.setAttribute("aria-invalid", "true");
-        writeTitle.classList.add("border-danger");
-    }
+    const textLength = writeTitle.value.length;
+    const isValid = textLength >= 2 && textLength <= 50;
+
+    writeTitleCount.textContent = `${Math.min(textLength, 50)}/50자`;
+    writeTitleError.textContent = isValid ? "" : textLength < 2 ? "제목은 2글자 이상 입력해주세요." : "제목은 50글자 이하로 입력할 수 있습니다.";
+    writeTitle.toggleAttribute("aria-invalid", !isValid);
+    writeTitle.classList.toggle("border-danger", !isValid);
+    nextBtn.disabled = !isValid;
 })
 
 // 내용 입력
 writeDiaryTextarea.addEventListener("input", () => {
     const textLength = writeDiaryTextarea.value.length;
+    const isValid = textLength >= 5;
 
-    writeTextareaLength.textContent = textLength >= 1000 ? "1000/1000" : `${textLength}/1000`;
-    if (textLength >= 5) {
-        writeDiaryTextarea.classList.remove("border-danger");
-        writeTextareaMent.querySelector("p:first-of-type").textContent = "";
-        writeTextareaMent.querySelector("p").classList.remove("c-danger");
-        nextBtn.disabled = false;
-    } else {
-        writeDiaryTextarea.classList.add("border-danger");
-        writeTextareaMent.querySelector("p:first-of-type").textContent = "5글자 이상 입력해주세요.";
-        writeTextareaMent.querySelector("p").classList.add("c-danger");
-        nextBtn.disabled = true;
-    }
+    writeTextareaLength.textContent = `${Math.min(textLength, 1000)}/1000`;
+    writeDiaryTextarea.classList.toggle("border-danger", !isValid);
+    writeTextareaMent.querySelector("p:first-of-type").textContent = isValid ? "" : "5글자 이상 입력해주세요.";
+    writeTextareaMent.querySelector("p").classList.toggle("c-danger", !isValid);
+    nextBtn.disabled = !isValid;
 })
 
 // 작성한 일기 확인화면
 function getWriteData() {
-    checkDate.textContent = selectDate.value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$1년 $2월 $3일");
-    checkTitle.textContent = writeTitle.value;
-    checkDiary.textContent = writeDiaryTextarea.value;
+    const checkFeel = document.querySelector("#checkFeel");
+    document.querySelector("#checkDate").textContent = selectDate.value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$1년 $2월 $3일");
+    document.querySelector("#checkTitle").textContent = writeTitle.value;
+    document.querySelector("#checkDiary").textContent = writeDiaryTextarea.value;
     checkFeel.src = `assets/images/emoji/face_${selectFeel.value}.png`;
     checkFeel.alt = `${selectFeel.value} face`;
 }
 
 // 작성한 일기 취소(초기화)
-function cancelWriteDiary() {
-    if (confirm("작성한 일기를 취소하시겠습니까?")) {
-        closePopup();
-        cancelBtn.classList.add("d-none");
-    }
-}
+const cancelWriteDiary = () => {
+    if (confirm("작성한 일기를 취소하시겠습니까?")) closePopup();
+};
 
 // 일기 작성 popup ===================== end
 
 // 마이페이지 이동 시 로그인 체크
-function moveMyPage() {
-    const login = checkLoginCookie();
-
-    if (login) {
-        location.href = "my_page.html";
-    } else {
-        alert("로그인 시 이용 가능합니다.");
-        openPopup("my_page.html");
-    }
-}
+const moveMyPage = () => checkLoginCookie() ? location.href = "my_page.html" : (alert("로그인 시 이용 가능합니다."), openPopup("my_page.html"));
