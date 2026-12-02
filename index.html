@@ -219,6 +219,14 @@
 			</div>
 
 			<div class="" id="writeDiaryContainer">
+				<!-- 작성 중인 일기 복구 안내 -->
+				<div id="draftNotice" class="draft-notice d-none" role="status" aria-live="polite">
+					<span id="draftStatus">작성 중인 내용이 복구되었습니다.</span>
+					<button type="button" id="restartDraftBtn" onclick="clearDraftBtn('open')" class="btn-transparent">
+						내용 초기화
+					</button>
+				</div>
+
 				<form class="write-diary-container" id="writeDiaryPopup" novalidate>
 					<div class="select-date d-none" id="writeDiaryDate">
 						<label for="selectDate">날짜 선택</label>
@@ -309,7 +317,7 @@
 			</div>
 		</div>
 
-		<button class="popup-close" onclick="closePopup()"><i class="bi bi-x-square"></i></button>
+		<button class="popup-close" onclick="closePopup(false)"><i class="bi bi-x-square"></i></button>
 	</div>
 
 	<footer>

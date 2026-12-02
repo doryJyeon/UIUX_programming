@@ -30,6 +30,15 @@ const writeTextareaLength = document.querySelector("#writeTextareaLength");
 const prevBtn = document.querySelector("#prevBtn");
 const nextBtn = document.querySelector("#nextBtn");
 const cancelBtn = document.querySelector("#cancelBtn");
+// 임시 저장(복구용)
+const draftKey = "diaryWriteDraft";
+const draftNotice = document.querySelector("#draftNotice");
+const draftStatus = document.querySelector("#draftStatus");
+const restartDraftBtn = document.querySelector("#restartDraftBtn");
+// 현재 작성 단계: 날짜 0, 감정 1, 제목 2, 내용 3, 확인 4
+let currentWriteStep = 0;
+// 복구·초기화 중 불필요한 임시 저장을 방지
+let isRestoringDraft = false;
 
 // 비밀번호 유효성 정규식
 const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/;
@@ -229,7 +238,10 @@ function openPopup(localtion = false) {
         loginContainer.classList.add("d-none");
         writeDiaryContainer.classList.remove("d-none");
         // 일기 작성 팝업
-        showWriteDiarys(0);
+        // 저장된 작성 내용이 있으면 복구하고 없으면 첫 단계부터 시작
+        if (!restoreDraft()) {
+            showWriteDiarys(0);
+        }
     } else {
         // 로그인 팝업
         alert("회원가입 기능은 아직 구현되지 않았습니다.\n상단 계정 정보를 이용해 로그인해주세요.")
@@ -251,23 +263,24 @@ function openPopup(localtion = false) {
 }
 
 // 팝업 닫기
-function closePopup() {
-    showWriteDiarys(0);
+function closePopup(resetValues = true) {
     document.body.style.overflow = "";
     popupEl.classList.add("d-none");
 
-    // 제목 체크박스 해제
-    useTitleDate.checked = false;
-    useTitleDate.dispatchEvent(new Event("change", { bubbles: true }));
-    // 일기 입력값 초기화
-    writeDiaryPopup.querySelectorAll("input").forEach(input => input.value = "");
+    if (resetValues) {
+        // 제목 체크박스 해제
+        useTitleDate.checked = false;
+        useTitleDate.dispatchEvent(new Event("change", { bubbles: true }));
+        // 일기 입력값 초기화
+        writeDiaryPopup.querySelectorAll("input").forEach(input => input.value = "");
+        writeDiaryTextarea.value = "";
+        // 감정 해제
+        changeFeels("reset");
+    }
     selectDateError.classList.add("d-none");
     writeTitleError.textContent = "";
-    writeDiaryTextarea.value = "";
-    writeTextareaMent.querySelector("p").classList.remove("c-danger");
     writeTextareaLength.textContent = "0/1000";
-    // 감정 해제
-    changeFeels("reset");
+    writeTextareaMent.querySelector("p").classList.remove("c-danger");
     // 오류 안내 초기화
     writeDiaryPopup.querySelectorAll(".border-danger").forEach(item => item.classList.remove("border-danger"));
     // 하단 버튼 초기화
@@ -347,7 +360,7 @@ loginPassword.addEventListener("input", () => { loginBtnDisabled() })
 writeDiaryPopup.addEventListener("submit", (event) => {
     event.preventDefault();
     if (confirm("작성한 일기를 저장하시겠습니까?")) {
-        if (!selectDate.value) {
+        if (!selectDate.value || checkDiaryDate(selectDate.value)) {
             showWriteDiarys(0);
             return alert("날짜를 선택해주세요.");
         }
@@ -380,11 +393,21 @@ function saveDiary() {
         content: writeDiaryTextarea.value
     };
 
-    // localStorage에 저장
-    localStorage.setItem("diaries", JSON.stringify(existingDiaries));
+    // localStorage에 최종 저장
+    try {
+        localStorage.setItem(
+            "diaries",
+            JSON.stringify(existingDiaries)
+        );
+    } catch (error) {
+        alert("일기를 저장하지 못했습니다. 다시 시도해주세요.");
+        return;
+    }
+
+    // 최종 저장 성공 후에만 임시 데이터 삭제
+    clearDraft();
 
     alert("작성한 일기가 저장되었습니다.\n마이페이지로 이동합니다.");
-    // 일기 작성 성공 시 마이페이지로 이동
     location.href = "my_page.html";
 }
 
@@ -393,12 +416,13 @@ writeDiaryPopup.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.target.tagName !== "TEXTAREA" && event.target.tagName !== "BUTTON") {
         event.preventDefault();
     }
+    saveDraft();
 });
 
 // 일기 작성 팝업 하단 버튼 활성화/비활성화
 function popupWriteBtnsToggle(show = "write") {
-    document.querySelector(".popup-bottom-btns:nth-of-type(1)").classList.add("d-none");
-    document.querySelector(".popup-bottom-btns:nth-of-type(2)").classList.add("d-none");
+    document.querySelector("#writeBtns").classList.add("d-none");
+    document.querySelector("#saveBtns").classList.add("d-none");
     document.querySelector(`#${show}Btns`).classList.remove("d-none");
 }
 
@@ -408,6 +432,9 @@ function showWriteDiarys(index) {
     const thisWriteValue = writeDiaryPopupItem[index].querySelector('input:not([type="checkbox"])')?.value;
     const prevTexts = ["작성 취소", "날짜 수정", "감정 수정", "제목 수정"];
     const nextTexts = ["감정 선택", "제목 작성", "일기 내용", "일기 작성"];
+
+    // 현재 작성 단계 저장
+    currentWriteStep = index;
 
     // 해당 index 화면 보이기
     writeDiaryPopupItem.forEach((item, idx) => {
@@ -441,7 +468,10 @@ function showWriteDiarys(index) {
 
     // 이전, 다음 버튼 index 변경
     prevBtn.onclick = () => showWriteDiarys(index - 1);
-    index === 0 && (prevBtn.onclick = closePopup);
+    if (index === 0) {
+        prevBtn.onclick = clearDraftBtn;
+        checkDiaryDate(thisWriteValue);
+    }
     index === 3 && (nextBtn.disabled = writeDiaryTextarea.value.length < 5);
     if (index === 4) {
         getWriteData();
@@ -450,7 +480,138 @@ function showWriteDiarys(index) {
         popupWriteBtnsToggle();
         nextBtn.onclick = () => showWriteDiarys(index + 1);
     }
+
+    saveDraft();
 }
+
+// 작성 중인 일기 복구값 저장
+function saveDraft(deleteKey = false) {
+    if (isRestoringDraft) return;
+
+    const draft = {
+        date: deleteKey == "date" ? "" : selectDate.value,
+        feel: selectFeel.value,
+        title: writeTitle.value,
+        useTitleDate: useTitleDate.checked,
+        content: writeDiaryTextarea.value,
+        step: currentWriteStep
+    };
+
+    // 입력한 내용이 없으면 빈 임시 데이터는 저장하지 않음
+    if (!draft.date && !draft.feel && !draft.title && !draft.content) {
+        return clearDraft();
+    };
+
+    try {
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+        draftNotice.classList.add("d-none");
+    } catch (error) {
+        draftNotice.classList.remove("d-none");
+        draftStatus.textContent = "임시 저장에 실패했습니다. 새로고침하면 입력 내용이 사라질 수 있습니다.";
+        restartDraftBtn.classList.add("d-none");
+    }
+}
+
+// 작성 중인 일기 복구
+function restoreDraft() {
+    let draft;
+
+    try {
+        const savedDraft = sessionStorage.getItem(draftKey);
+        if (!savedDraft) return false;
+        draft = JSON.parse(savedDraft);
+    } catch (error) {
+        draftStatus.textContent = "임시 저장 내용을 불러오지 못했습니다.";
+        draftNotice.classList.remove("d-none");
+        restartDraftBtn.classList.add("d-none");
+        return false;
+    }
+
+    isRestoringDraft = true;
+
+    try {
+        selectDate.value = draft.date || "";
+        selectFeel.value = draft.feel || "";
+        useTitleDate.checked = Boolean(draft.useTitleDate);
+
+        // 날짜 제목 옵션에 따른 화면 상태 복원
+        useTitleDate.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+
+        // 날짜 제목 옵션 처리 후 실제 제목 복원
+        writeTitle.value = draft.title || "";
+        writeDiaryTextarea.value = draft.content || "";
+
+        // 기존 입력 이벤트를 활용해 글자 수와 유효성 표시 갱신
+        writeTitle.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        writeDiaryTextarea.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        // 감정 선택 이미지와 색상 복원
+        const feelItem = [...feelList.querySelectorAll("li")]
+            .find(item =>
+                item.querySelector("img").src.includes(
+                    `face_${draft.feel}.png`
+                )
+            );
+
+        changeFeels(feelItem || "reset");
+
+        // 날짜 중복 여부와 다음 버튼 상태 갱신
+        selectDate.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+
+        let step = Number(draft.step);
+
+        // 유효하지 않은 단계는 첫 단계로 이동
+        if (!Number.isInteger(step) || step < 0 || step > 4) {
+            step = 0;
+        }
+
+        // 내용 작성·최종 확인 단계에 필요한 값이 없으면
+        // 해당 값을 작성하는 단계로 되돌림
+        if (step >= 3 &&
+            (writeTitle.value.length < 2 ||
+                writeTitle.value.length > 50)) {
+            step = 2;
+        }
+
+        if (step === 4 && writeDiaryTextarea.value.length < 5) {
+            step = 3;
+        }
+
+        currentWriteStep = step;
+        showWriteDiarys(step);
+
+        draftNotice.classList.remove("d-none");
+        restartDraftBtn.classList.remove("d-none");
+        draftStatus.textContent = "작성 중이던 내용을 복구했습니다.";
+
+        return true;
+    } finally {
+        isRestoringDraft = false;
+    }
+}
+
+// 작성 중인 일기 저장 데이터 삭제
+function clearDraft() {
+    sessionStorage.removeItem(draftKey);
+    draftNotice.classList.add("d-none");
+}
+
+// 임시 저장 삭제 후 팝업 초기화
+function clearDraftBtn(action = 'close') {
+    clearDraft();
+    closePopup();
+    action === 'open' && openPopup();
+}
+
 
 // 버튼으로 날짜 변경
 function changeDate(day = 0) {
@@ -462,19 +623,26 @@ function changeDate(day = 0) {
     }));
 }
 
-// 날짜 변경 감지
-selectDate.addEventListener("change", () => {
-    // 작성한 일기에서 날짜 중복 체크
+// 일기 날짜 중복 체크
+function checkDiaryDate(date) {
     const existingDiaries = JSON.parse(localStorage.getItem("diaries")) || {};
-    if (existingDiaries[selectDate.value]) {
+    saveDraft();
+    if (date && existingDiaries[date]) {
         selectDate.classList.add("border-danger");
         selectDateError.classList.remove("d-none");
         nextBtn.disabled = true;
+        return true;
     } else {
         selectDate.classList.remove("border-danger");
         selectDateError.classList.add("d-none");
         nextBtn.disabled = false;
+        return false;
     }
+}
+
+// 날짜 변경 감지
+selectDate.addEventListener("change", () => {
+    checkDiaryDate(selectDate.value);
 })
 
 // 감정 선택 색상 & 값 변경
@@ -496,6 +664,7 @@ function changeFeels(li) {
 
     selectFeel.value = feeling;
     if (feeling !== "") nextBtn.disabled = false;
+    saveDraft();
 }
 
 // 감정 선택 키보드로 선택

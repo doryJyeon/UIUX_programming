@@ -380,6 +380,42 @@ div.diary-container-full {
 	grid-column: span 2;
 }
 
+/* 작성 중인 일기 복구 안내 */
+.draft-notice {
+	background: #ffffffaa;
+	border-radius: 6px;
+	padding-left: 5px;
+	padding-right: 5px;
+	border: 3px solid var(--color-red);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 5px;
+	font-size: 14px;
+	margin-top: 0;
+	margin-bottom: 10px;
+}
+
+.draft-notice.d-none {
+	display: none;
+}
+
+.draft-notice>button {
+	min-width: fit-content;
+	width: fit-content;
+	margin-left: auto;
+	background: var(--color-red);
+	color: #fff;
+	flex: 0;
+	padding: 5px 12px;
+	border-radius: 20px;
+	margin: 3px 0;
+}
+
+.draft-notice>button:focus {
+	outline-color: var(--color-main);
+}
+
 /* 날짜 선택 */
 .select-date {
 	display: grid;
