@@ -247,19 +247,6 @@ function openPopup(localtion = false) {
         alert("회원가입 기능은 아직 구현되지 않았습니다.\n상단 계정 정보를 이용해 로그인해주세요.")
         showLoginPopup();
     }
-
-    // 표시된 화면 내부의 첫 번째 요소로 포커스 이동
-    const activeContainer = isLogin ? writeDiaryPopup : loginContainer;
-
-    const focusableElements = activeContainer.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-
-    const firstVisibleElement = [...focusableElements].find(
-        element => element.getClientRects().length > 0
-    );
-
-    firstVisibleElement?.focus();
 }
 
 // 팝업 닫기
@@ -291,8 +278,8 @@ function closePopup(resetValues = true) {
 }
 
 // 팝업 내부 포커스 유지
-popupEl.addEventListener("keydown", event => {
-    if (event.key !== "Tab") return;
+document.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || popupEl.classList.contains("d-none")) return;
 
     const focusableElements = [
         ...popupEl.querySelectorAll(
@@ -304,6 +291,12 @@ popupEl.addEventListener("keydown", event => {
 
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (!popupEl.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastElement : firstElement).focus();
+        return;
+    }
 
     if (event.shiftKey && document.activeElement === firstElement) {
         event.preventDefault();
@@ -416,6 +409,10 @@ writeDiaryPopup.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.target.tagName !== "TEXTAREA" && event.target.tagName !== "BUTTON") {
         event.preventDefault();
     }
+});
+
+// 입력값 변경 시 임시 저장
+writeDiaryPopup.addEventListener("input", () => {
     saveDraft();
 });
 
@@ -442,19 +439,6 @@ function showWriteDiarys(index) {
     });
     prevBtn.textContent = prevTexts[index] ?? "이전";
     nextBtn.textContent = nextTexts[index] ?? "다음";
-
-    // 단계 변경 후 포커스 이동
-    const focusTargets = [
-        "#selectDate",          // 0: 날짜 선택
-        "#feelList li",         // 1: 기분 선택
-        "#useTitleDate",        // 2: 제목 작성
-        "#writeDiaryTextarea",  // 3: 일기 내용
-        "#saveBtn"              // 4: 작성 내용 확인
-    ];
-    const focusTarget = writeDiaryPopup.querySelector(focusTargets[index]);
-
-    // 포커스 이동
-    focusTarget?.focus();
 
     // 감정 선택1, 일기 내용3, 일기 확인4는 공책 전체 화면 사용
     if (index === 1 || index === 3 || index === 4) {
@@ -532,25 +516,28 @@ function restoreDraft() {
     try {
         selectDate.value = draft.date || "";
         selectFeel.value = draft.feel || "";
-        useTitleDate.checked = Boolean(draft.useTitleDate);
+        if (draft.title) {
+            useTitleDate.checked = Boolean(draft.useTitleDate);
 
-        // 날짜 제목 옵션에 따른 화면 상태 복원
-        useTitleDate.dispatchEvent(
-            new Event("change", { bubbles: true })
-        );
+            // 날짜 제목 옵션에 따른 화면 상태 복원
+            useTitleDate.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
 
-        // 날짜 제목 옵션 처리 후 실제 제목 복원
-        writeTitle.value = draft.title || "";
-        writeDiaryTextarea.value = draft.content || "";
+            // 날짜 제목 옵션 처리 후 실제 제목 복원
+            writeTitle.value = draft.title || "";
+            // 기존 입력 이벤트를 활용해 글자 수와 유효성 표시 갱신
+            writeTitle.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+        }
+        if (draft.content) {
+            writeDiaryTextarea.value = draft.content || "";
 
-        // 기존 입력 이벤트를 활용해 글자 수와 유효성 표시 갱신
-        writeTitle.dispatchEvent(
-            new Event("input", { bubbles: true })
-        );
-
-        writeDiaryTextarea.dispatchEvent(
-            new Event("input", { bubbles: true })
-        );
+            writeDiaryTextarea.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+        }
 
         // 감정 선택 이미지와 색상 복원
         const feelItem = [...feelList.querySelectorAll("li")]
@@ -632,7 +619,7 @@ function checkDiaryDate(date) {
         selectDateError.classList.remove("d-none");
         nextBtn.disabled = true;
         return true;
-    } else {
+    } else if (date) {
         selectDate.classList.remove("border-danger");
         selectDateError.classList.add("d-none");
         nextBtn.disabled = false;
@@ -699,6 +686,7 @@ useTitleDate.addEventListener("change", () => {
     }
     // 제목 input 이벤트 발생시키기
     writeTitle.dispatchEvent(new Event("input", { bubbles: true }));
+    saveDraft();
 })
 
 // 제목 입력

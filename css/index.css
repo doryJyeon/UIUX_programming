@@ -413,7 +413,7 @@ div.diary-container-full {
 }
 
 .draft-notice>button:focus {
-	outline-color: var(--color-main);
+	outline-color: var(--color-dark);
 }
 
 /* 날짜 선택 */
