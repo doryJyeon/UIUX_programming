@@ -668,7 +668,7 @@ div.diary-container-full {
 
 	.diary-img-background>div {
 		width: 100%;
-		height: 100dvh;
+		height: 100%;
 		box-sizing: border-box;
 		padding: 50px 3% 50px 7%;
 	}
@@ -836,6 +836,10 @@ div.diary-container-full {
 	.step-list>li {
 		width: 100%;
 		max-width: 180px;
+	}
+
+	.diary-img-background>div {
+		height: 100dvh;
 	}
 }
 
