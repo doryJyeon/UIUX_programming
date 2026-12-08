@@ -35,7 +35,7 @@ const draftKey = "diaryWriteDraft";
 const draftNotice = document.querySelector("#draftNotice");
 const draftStatus = document.querySelector("#draftStatus");
 const restartDraftBtn = document.querySelector("#restartDraftBtn");
-// 현재 작성 단계: 날짜 0, 감정 1, 제목 2, 내용 3, 확인 4
+// 현재 작성 단계: 날짜/감정 0, 제목 1, 내용 2, 확인 3
 let currentWriteStep = 0;
 // 복구·초기화 중 불필요한 임시 저장을 방지
 let isRestoringDraft = false;
@@ -358,15 +358,15 @@ writeDiaryPopup.addEventListener("submit", (event) => {
             return alert("날짜를 선택해주세요.");
         }
         if (!selectFeel.value) {
-            showWriteDiarys(1);
+            showWriteDiarys(0);
             return alert("감정을 선택해주세요.");
         }
         if (!writeTitle.value || writeTitle.value.length < 2 || writeTitle.value.length > 50) {
-            showWriteDiarys(2);
+            showWriteDiarys(1);
             return alert("제목을 제대로 입력해주세요.");
         }
         if (!writeDiaryTextarea.value || writeDiaryTextarea.value.length < 5 || writeDiaryTextarea.value.length > 1000) {
-            showWriteDiarys(3);
+            showWriteDiarys(2);
             return alert("일기 내용을 제대로 입력해주세요.");
         }
 
@@ -426,9 +426,8 @@ function popupWriteBtnsToggle(show = "write") {
 // 일기 작성 화면(=다음 클릭 이동)
 function showWriteDiarys(index) {
     const writeDiaryPopupItem = writeDiaryPopup.querySelectorAll(":scope > div");
-    const thisWriteValue = writeDiaryPopupItem[index].querySelector('input:not([type="checkbox"])')?.value;
-    const prevTexts = ["작성 취소", "날짜 수정", "감정 수정", "제목 수정"];
-    const nextTexts = ["감정 선택", "제목 작성", "일기 내용", "일기 작성"];
+    const prevTexts = ["작성 취소", "날짜/감정 수정", "제목 수정"];
+    const nextTexts = ["제목 작성", "일기 내용", "일기 작성"];
 
     // 현재 작성 단계 저장
     currentWriteStep = index;
@@ -440,24 +439,29 @@ function showWriteDiarys(index) {
     prevBtn.textContent = prevTexts[index] ?? "이전";
     nextBtn.textContent = nextTexts[index] ?? "다음";
 
-    // 감정 선택1, 일기 내용3, 일기 확인4는 공책 전체 화면 사용
-    if (index === 1 || index === 3 || index === 4) {
+    // 일기 내용2, 일기 확인3는 공책 전체 화면 사용
+    if (index === 2 || index === 3) {
         writeDiaryContainer.classList.add("diary-container-full");
     } else {
         writeDiaryContainer.classList.remove("diary-container-full");
     }
 
-    // 입력된 값 있으면 disabled 해제
-    nextBtn.disabled = thisWriteValue ? false : true;
-
     // 이전, 다음 버튼 index 변경
     prevBtn.onclick = () => showWriteDiarys(index - 1);
+
     if (index === 0) {
         prevBtn.onclick = clearDraftBtn;
-        checkDiaryDate(thisWriteValue);
+
+        const isDuplicate = checkDiaryDate(selectDate.value);
+        showDiaryDateError(isDuplicate);
+        checkDateFeelBtn(isDuplicate);
     }
-    index === 3 && (nextBtn.disabled = writeDiaryTextarea.value.length < 5);
-    if (index === 4) {
+    if (index === 1) {
+        nextBtn.disabled = writeTitle.value.length < 2 || writeTitle.value.length > 50;
+    } else if (index === 2) {
+        nextBtn.disabled = writeDiaryTextarea.value.length < 5;
+    }
+    if (index === 3) {
         getWriteData();
         popupWriteBtnsToggle("save");
     } else {
@@ -549,28 +553,23 @@ function restoreDraft() {
 
         changeFeels(feelItem || "reset");
 
-        // 날짜 중복 여부와 다음 버튼 상태 갱신
-        selectDate.dispatchEvent(
-            new Event("change", { bubbles: true })
-        );
-
         let step = Number(draft.step);
 
         // 유효하지 않은 단계는 첫 단계로 이동
-        if (!Number.isInteger(step) || step < 0 || step > 4) {
+        if (!Number.isInteger(step) || step < 0 || step > 3) {
             step = 0;
         }
 
         // 내용 작성·최종 확인 단계에 필요한 값이 없으면
         // 해당 값을 작성하는 단계로 되돌림
-        if (step >= 3 &&
+        if (step >= 2 &&
             (writeTitle.value.length < 2 ||
                 writeTitle.value.length > 50)) {
             step = 2;
         }
 
-        if (step === 4 && writeDiaryTextarea.value.length < 5) {
-            step = 3;
+        if (step === 3 && writeDiaryTextarea.value.length < 5) {
+            step = 2;
         }
 
         currentWriteStep = step;
@@ -599,38 +598,44 @@ function clearDraftBtn(action = 'close') {
     action === 'open' && openPopup();
 }
 
-
 // 버튼으로 날짜 변경
 function changeDate(day = 0) {
     selectDate.value = getDate(day);
-    nextBtn.disabled = false;
     // 날짜 중복 체크를 위해 input 이벤트 발생
     selectDate.dispatchEvent(new Event("change", {
         bubbles: true
     }));
 }
 
+// 제목 작성 버튼 disabled 체크(일기 날짜 값 && 감정 값)
+function checkDateFeelBtn(disabledValue = false) {
+    if (disabledValue) {
+        return nextBtn.disabled = true;
+    }
+    // 버튼용 값만 체크(에러표시 x)
+    nextBtn.disabled = !(selectDate.value && selectFeel.value);
+}
+
 // 일기 날짜 중복 체크
 function checkDiaryDate(date) {
     const existingDiaries = JSON.parse(localStorage.getItem("diaries")) || {};
-    saveDraft();
-    if (date && existingDiaries[date]) {
-        selectDate.classList.add("border-danger");
-        selectDateError.classList.remove("d-none");
-        nextBtn.disabled = true;
-        return true;
-    } else if (date) {
-        selectDate.classList.remove("border-danger");
-        selectDateError.classList.add("d-none");
-        nextBtn.disabled = false;
-        return false;
-    }
+    return !!(date && existingDiaries[date]);
+}
+
+// 날짜 중복 오류 표시
+function showDiaryDateError(isDuplicate) {
+    selectDate.classList.toggle("border-danger", isDuplicate);
+    selectDateError.classList.toggle("d-none", !isDuplicate);
 }
 
 // 날짜 변경 감지
 selectDate.addEventListener("change", () => {
-    checkDiaryDate(selectDate.value);
-})
+    const isDuplicate = checkDiaryDate(selectDate.value);
+
+    showDiaryDateError(isDuplicate);
+    checkDateFeelBtn(isDuplicate);
+    saveDraft();
+});
 
 // 감정 선택 색상 & 값 변경
 function changeFeels(li) {
@@ -650,7 +655,10 @@ function changeFeels(li) {
     });
 
     selectFeel.value = feeling;
-    if (feeling !== "") nextBtn.disabled = false;
+
+    const isDuplicate = checkDiaryDate(selectDate.value);
+    checkDateFeelBtn(isDuplicate);
+
     saveDraft();
 }
 

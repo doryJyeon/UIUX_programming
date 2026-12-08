@@ -240,11 +240,8 @@
 						<p id="selectDateError" class="c-danger d-none" role="alert">
 							해당 날짜는 이미 작성한 일기가 있습니다. 다른 날짜를 선택해주세요.
 						</p>
-					</div>
 
-					<div class="select-feel d-none" id="writeDiaryFeel">
-						<label for="selectFeel">기분 선택</label>
-						<p>그날 기분은 어땠나요?</p>
+						<label for="selectFeel">감정 선택</label>
 						<ul class="select-feels" id="feelList">
 							<li onclick="changeFeels(this)" tabindex="0">
 								<img src="assets/images/emoji/face_happy.png" alt="행복한 표정">
@@ -267,7 +264,6 @@
 								<p class="bg-main bg-transparent">나쁨</p>
 							</li>
 						</ul>
-
 						<input type="hidden" name="selectFeel" id="selectFeel">
 					</div>
 
@@ -311,7 +307,7 @@
 
 				<div class="popup-bottom-btns save-btns d-none" id="saveBtns">
 					<button id="saveBtn" type="submit" form="writeDiaryPopup">일기 저장</button>
-					<button id="backBtn" class="btn-white" onclick="showWriteDiarys(3)" type="button">내용 수정</button>
+					<button id="backBtn" class="btn-white" onclick="showWriteDiarys(2)" type="button">내용 수정</button>
 					<button id="cancelBtn" class="btn-danger" onclick="cancelWriteDiary()" type="button">
 						작성 취소
 					</button>
