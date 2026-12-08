@@ -89,9 +89,14 @@ emotionFilter.addEventListener("change", () => {
         }
     });
 
-    if (count === 0) {
+    if (count === 0 && selectedEmotion == "all") {
         diaryContents.innerHTML = `<tr>
             <td colspan="3" class="text-center">작성한 일기가 없습니다.</td>
+        </tr>`;
+    } else if (count === 0) {
+        const filterFeel = document.querySelector("#emotionFilter").selectedOptions[0].textContent;
+        diaryContents.innerHTML = `<tr>
+            <td colspan="3" class="text-center">${filterFeel}에 해당하는 일기가 없습니다.</td>
         </tr>`;
     }
 

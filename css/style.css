@@ -3,7 +3,9 @@
 	--color-light: #F0EBF5;
 	--color-middle: #C8BEDD;
 	--color-deep: #75658F;
-	--color-focus: #F6C94C;
+	--color-focus: #F6B74C;
+	/* --color-focus: #F6C94C; */
+	--focus-orange: #F67C4C;
 	--color-dark: #332E3B;
 	--color-cream: #FDFAF6;
 	--color-cream-header: #FDFAF6E9;
@@ -294,6 +296,13 @@ button.btn-danger,
 	border: 1px solid var(--color-red);
 }
 
+button.btn-yellow,
+.btn-yellow {
+	background-color: var(--color-yellow);
+	color: var(--color-dark);
+	border: none;
+}
+
 button.btn-transparent,
 .btn-transparent {
 	background-color: transparent;
@@ -314,10 +323,21 @@ button.btn-danger:hover,
 	color: #fff;
 }
 
+button.btn-yellow:hover,
+.btn-yellow:hover {
+	background-color: var(--color-yellow);
+	color: var(--color-dark);
+}
+
 button:focus,
 .btn:focus {
 	outline: 2px solid var(--color-focus);
 	outline-offset: 2px;
+}
+
+button.btn-yellow:focus,
+.btn-yellow:focus {
+	outline-color: var(--focus-orange);
 }
 
 input:focus {
