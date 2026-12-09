@@ -186,7 +186,7 @@
 		</section>
 	</main>
 
-	<dialog id="diaryModal" aria-labelledby="modalTitle">
+	<!-- <dialog id="diaryModal" aria-labelledby="modalTitle">
 		<div id="diaryContent" class="modal-content">
 			<div class="diary-header">
 				<img class="diary-face" src="assets/images/emoji/face_good.png" alt="">
@@ -201,7 +201,45 @@
 		<button class="close-diary" aria-label="일기 상세 창 닫기" type="button" onclick="closeDiaryModal()">
 			<i class="bi bi-x-square" aria-hidden="true"></i>
 		</button>
+	</dialog> -->
+
+
+	<dialog id="diaryModal" aria-labelledby="modalTitle">
+		<div id="diaryContent" class="modal-content">
+			<div class="diary-header">
+				<img class="diary-face" src="assets/images/emoji/face_good.png" alt="">
+				<h2 class="diary-date">2026.10.25</h2>
+				<h3 id="modalTitle" class="diary-title">제목</h3>
+			</div>
+
+			<div class="diary-content">
+				내용
+			</div>
+
+			<section class="diary-feedback">
+				<h4><span class="c-yellow"><i class="bi bi-stars"></i></span> AI 피드백</h4>
+				<p id="diaryAiFeedback">AI 피드백 내용</p>
+			</section>
+
+			<section class="diary-memo">
+				<h4>나의 메모</h4>
+				<textarea id="diaryMemo" maxlength="500" placeholder="기록하고 싶은 내용을 입력해 주세요."></textarea>
+				<div>
+					<p id="memoCount" aria-live="polite">0 / 500자</p>
+					<p id="memoError" class="d-none c-danger" role="alert">메모는 500자 이내로 입력해 주세요.</p>
+					<button disabled type="button" id="saveDiaryMemo">메모 저장 <i
+							class="bi bi-file-earmark-plus"></i></button>
+				</div>
+			</section>
+
+			<button class="btn-danger" type="button" id="deleteDiary">일기 삭제 <i class="bi bi-trash-fill"></i></button>
+		</div>
+
+		<button class="close-diary" aria-label="일기 상세 창 닫기" type="button" onclick="closeDiaryModal()">
+			<i class="bi bi-x-square" aria-hidden="true"></i>
+		</button>
 	</dialog>
+
 
 	<footer>
 		<p>&copy; 2026 감정 일기 서비스</p>

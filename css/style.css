@@ -378,6 +378,10 @@ button:disabled {
 	font-weight: bold;
 }
 
+.c-yellow {
+	color: var(--color-yellow);
+}
+
 .border-danger {
 	border-color: var(--color-red) !important;
 }
