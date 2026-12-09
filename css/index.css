@@ -846,6 +846,10 @@ div.diary-container-full {
 		max-width: 180px;
 	}
 
+	.diary-img-background {
+		max-height: none;
+	}
+
 	.diary-img-background>div {
 		height: 100dvh;
 	}
