@@ -73,7 +73,7 @@
 
 .feature-tabs>button:focus,
 .feature-tabs>button.btn:focus {
-	outline: 1px solid var(--color-focus);
+	outline: 2px solid var(--color-focus);
 	outline-offset: 0;
 	border: 2px solid var(--color-focus);
 	transform: scaleY(1.1) translateY(-4px);
@@ -294,6 +294,12 @@ button.popup-close {
 	background-color: #000;
 	opacity: .7;
 	border-radius: 10px;
+}
+
+button.popup-close:focus {
+	outline: 5px solid var(--focus-yellow);
+	outline-offset: 0;
+	opacity: 1;
 }
 
 .diary-img-background {

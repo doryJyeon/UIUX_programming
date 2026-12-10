@@ -3,9 +3,9 @@
 	--color-light: #F0EBF5;
 	--color-middle: #C8BEDD;
 	--color-deep: #75658F;
-	--color-focus: #F6B74C;
-	/* --color-focus: #F6C94C; */
-	--focus-orange: #F67C4C;
+	--color-focus: #FFA900;
+	--focus-yellow: #FF641E;
+	--focus-dark: #332E3B;
 	--color-dark: #332E3B;
 	--color-cream: #FDFAF6;
 	--color-cream-header: #FDFAF6E9;
@@ -331,17 +331,22 @@ button.btn-yellow:hover,
 
 button:focus,
 .btn:focus {
-	outline: 2px solid var(--color-focus);
+	outline: 3px solid var(--color-focus);
 	outline-offset: 2px;
 }
 
 button.btn-yellow:focus,
 .btn-yellow:focus {
-	outline-color: var(--focus-orange);
+	outline-color: var(--focus-yellow);
+}
+
+button.btn-danger:focus,
+.btn-danger:focus {
+	outline-color: var(--focus-dark);
 }
 
 input:focus {
-	outline: 2px solid var(--color-focus);
+	outline: 3px solid var(--color-focus);
 }
 
 button:active,

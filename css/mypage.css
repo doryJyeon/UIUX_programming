@@ -89,6 +89,10 @@ main>section {
 	background: transparent;
 }
 
+.emotion-filter>select:focus {
+	outline: 3px solid var(--color-focus);
+}
+
 .btn-close {
 	width: fit-content;
 	height: 100%;
@@ -264,6 +268,11 @@ td>img {
 	z-index: 100;
 }
 
+button.close-diary:focus {
+	outline: 5px solid var(--focus-yellow);
+	outline-offset: 0;
+	opacity: 1;
+}
 
 #diaryContent h4 {
 	margin: 0;
