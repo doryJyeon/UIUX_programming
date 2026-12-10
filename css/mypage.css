@@ -48,7 +48,7 @@ main {
 	box-sizing: border-box;
 }
 
-section:not(#diaryModal section) {
+main>section {
 	width: 100%;
 	height: 100%;
 	margin: 0;
@@ -450,8 +450,6 @@ section.diary-memo {
 	margin-left: auto;
 }
 
-
-
 @media (max-width: 1000px) {
 	.ai-set-main>i {
 		width: 50px;
@@ -478,12 +476,8 @@ section.diary-memo {
 		overflow-y: hidden;
 	}
 
-	section {
-		max-height: 75vh;
-	}
-
-	main>section:first-of-type {
-		height: calc(75vh - 74px);
+	section.diary-list-container {
+		height: calc(85vh - 74px);
 		overflow-y: hidden;
 	}
 
