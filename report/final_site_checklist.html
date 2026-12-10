@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기말 제출 전 · 최종 사이트 점검표</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --main: #4F83B6;
+            --main-light: #EAF4FC;
+            --border: #C9DDEC;
+            --text: #263746;
+            --muted: #617586;
+            --surface: #FFFFFF;
+            --background: #F4F9FD;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background: var(--background);
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                "Noto Sans KR", sans-serif;
+            line-height: 1.65;
+            font-size: 15px;
+        }
+
+        .checklist {
+            width: min(100%, 820px);
+            margin: 0 auto;
+            padding: 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 28px rgb(55 42 73 / 7%);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.45rem, 4vw, 2rem);
+            line-height: 1.35;
+            letter-spacing: -0.04em;
+            word-break: keep-all;
+        }
+
+        .intro {
+            margin: 0 0 28px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .project-info {
+            display: grid;
+            gap: 18px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--main-light);
+            border-radius: 12px;
+        }
+
+        .field-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .field label {
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+
+        .field-group2 input {
+            height: auto;
+        }
+
+        input[type="text"],
+        .text-section-p {
+            width: 100%;
+            min-width: 0;
+            padding: 5px 12px;
+            border: 1px solid #CFC7DA;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: var(--text);
+            font: inherit;
+        }
+
+        input[type="text"] {
+            padding: 3px 12px;
+            min-height: 42px;
+        }
+
+        .text-section-p {
+            margin: 0 0 10px;
+            word-break: keep-all;
+        }
+
+        .check-section {
+            margin-top: 28px;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            color: var(--main);
+            font-size: 1.15rem;
+            word-break: keep-all;
+        }
+
+        .check-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            margin: 4px 0 0;
+            accent-color: var(--main);
+            cursor: pointer;
+        }
+
+        .note {
+            margin-left: 4px;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .text-section {
+            margin-top: 28px;
+        }
+
+        .text-section h2 {
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 10px;
+            }
+
+            .checklist {
+                padding: 22px 16px;
+                border-radius: 12px;
+            }
+
+            .project-info {
+                padding: 16px;
+            }
+
+            .field-group {
+                grid-template-columns: 1fr;
+            }
+
+            .a-link {
+                word-break: break-all;
+            }
+
+            .check-list {
+                gap: 14px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #FFFFFF;
+            }
+
+            .checklist {
+                width: 100%;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .project-info {
+                background: #F7F7F7;
+                break-inside: avoid;
+            }
+
+            .check-section,
+            .text-section {
+                break-inside: avoid;
+            }
+
+            input[type="text"],
+            .text-section-p {
+                border-color: #999999;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="checklist">
+        <h1>기말 제출 전 · 최종 사이트 점검표</h1>
+        <p class="intro">제출할 주소를 열고 하나씩 확인합니다. 확인한 항목에 표시하고, 남은 문제는 아래에 적습니다.</p>
+
+        <section class="project-info" aria-label="점검 기본 정보">
+            <div class="field-group2">
+                <div class="field">
+                    <label>서비스 이름</label>
+                    <p class="text-section-p">Emotion diary</p>
+                </div>
+                <div class="field">
+                    <label>배포 주소</label>
+                    <p class="text-section-p a-link"><a
+                            href="https://doryjyeon.github.io/UIUX_programming/">https://doryjyeon.github.io/UIUX_programming/</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <div class="field">
+                    <label for="testDate">확인 날짜</label>
+                    <input type="text" id="testDate" disabled value="2026년 12월 10일">
+                </div>
+                <div class="field">
+                    <label for="device">기기</label>
+                    <input type="text" id="device" disabled value="PC/갤럭시A36">
+                </div>
+                <div class="field">
+                    <label for="browser">브라우저</label>
+                    <input type="text" id="browser" disabled value="크롬 / 삼성브라우저">
+                </div>
+                <div class="field">
+                    <label for="screenWidth">화면 너비</label>
+                    <input type="text" id="screenWidth" disabled value="1920px / 412px">
+                </div>
+            </div>
+
+            <div class="field-group2">
+                <div class="field">
+                    <label>대표 과업</label>
+                    <p class="text-section-p">
+                        감정 일기를 작성한 후 마이페이지에서 작성한 일기 내용과 AI 피드백을 확인하고 필요에 따라 메모를 추가한다.
+                    </p>
+                </div>
+                <div class="field">
+                    <label>완료 기준</label>
+                    <p class="text-section-p">
+                        감정 일기 작성 완료, 마이페이지에서 작성한 일기 내용 및 AI 피드백 확인, 메모 추가가 모두 정상적으로 이루어진다.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="check-section">
+            <h2>과업과 화면</h2>
+            <div class="check-list">
+                <label class="check-item"><input type="checkbox" checked disabled> <span>첫 화면에서 무엇을 할 수 있는지 알 수
+                        있습니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>메뉴·버튼·링크가 의도한 곳으로
+                        이동합니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>입력이나 선택에 따라 화면이
+                        바뀝니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>대표 과업을 끝까지 진행하고 결과를 확인할 수
+                        있습니다.</span></label>
+            </div>
+        </section>
+
+        <section class="check-section">
+            <h2>오류와 복구</h2>
+            <div class="check-list">
+                <label class="check-item"><input type="checkbox" checked disabled> <span>빈 값이나 잘못 입력한 값을 고친 뒤 이어서 진행할 수
+                        있습니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>새로고침과 다시 시작 뒤에 필요한 내용이 남거나
+                        정리됩니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>저장 실패 후 작성 내용을 유지한 채 다시 시도할 수
+                        있습니다.<span class="note">· 해당하는 경우</span></span></label>
+            </div>
+        </section>
+
+        <section class="check-section">
+            <h2>좁은 화면과 키보드</h2>
+            <div class="check-list">
+                <label class="check-item"><input type="checkbox" checked disabled> <span>좁은 화면에서도 글자와 버튼이 잘리지 않고 눌러 쓸 수
+                        있습니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>Tab으로 이동할 수 있고 현재 위치와 오류·완료 안내가
+                        보입니다.</span></label>
+            </div>
+        </section>
+
+        <section class="check-section">
+            <h2>배포와 제출</h2>
+            <div class="check-list">
+                <label class="check-item"><input type="checkbox" checked disabled> <span>배포 화면에서 이미지·스타일·버튼이 열리고
+                        동작합니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>GitHub 코드·README·배포본이 같은
+                        버전입니다.</span></label>
+                <label class="check-item"><input type="checkbox" checked disabled> <span>제출할 주소를 다른 기기나 브라우저에서도 열 수
+                        있습니다.</span></label>
+            </div>
+        </section>
+
+        <section class="text-section">
+            <h2>남은 문제와 다시 확인할 내용</h2>
+            <p class="text-section-p" aria-label="남은 문제와 다시 확인할 내용">AI 피드백 기능을 실제 AI와 연동하지 못해, 사용자가 설정한 말투와 답변
+                길이가 AI 피드백에 적용되지 않는 문제가 있습니다. 다만, 피드백 방식은 정상적으로 적용되는 것을 확인했습니다.</p>
+        </section>
+
+        <section class="text-section">
+            <h2>확인하지 못했거나 해당하지 않는 항목과 이유</h2>
+            <p class="text-section-p" aria-label="확인하지 못했거나 해당하지 않는 항목과 이유">일기 수정 기능이 없는 점에 의문이 들 수 있습니다.
+                일기 작성 당시의 생생한 감정과 느낌을 그대로 기록하도록 의도했기 때문에 기존 일기를 수정하는 기능은 제공하지 않습니다.
+                대신 일기를 삭제한 후 다시 작성하도록 설계했습니다.
+                <br>사용자가 설정한 말투와 답변 길이의 적용 및 일기 수정 기능을 제외한 나머지 대표 과업인 일기 작성 후 확인과 홈페이지 이동은 모두 확인했습니다.
+            </p>
+        </section>
+    </main>
+</body>
+
+</html>
