@@ -312,13 +312,19 @@ deleteDiary.addEventListener("click", () => {
 
     if (!confirm("이 일기를 삭제하시겠습니까?")) return;
 
-    delete existingDiaries[currentDiaryDate];
-    localStorage.setItem("diaries", JSON.stringify(existingDiaries));
+    try {
+        delete existingDiaries[currentDiaryDate];
+        localStorage.setItem("diaries", JSON.stringify(existingDiaries));
 
-    closeDiaryModal();
+        closeDiaryModal();
 
-    // 현재 감정 필터를 유지하면서 목록 갱신
-    emotionFilter.dispatchEvent(new Event("change"));
+        // 현재 감정 필터를 유지하면서 목록 갱신
+        emotionFilter.dispatchEvent(new Event("change"));
+
+        alert("일기가 삭제되었습니다.");
+    } catch (error) {
+        alert("일기 삭제에 실패했습니다.\n페이지를 새로고침한 후 다시 시도해 주세요.");
+    }
 });
 
 
